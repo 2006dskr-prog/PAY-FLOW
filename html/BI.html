@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Billing Software UI – Advanced</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card-bg: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --border: #d4d4d8;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --danger: #dc2626;
+      --radius: 8px;
+      --shadow: 0 8px 16px rgba(15, 23, 42, 0.08);
+      --success: #16a34a;
+      --warning: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top left, #e0edff, #f9fafb);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1150px;
+      background: linear-gradient(135deg, #ffffff, #f4f5fb);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 20px 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .app-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .app-title {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .app-top-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .subtle-link {
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .customer-details,
+    .bill-meta {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      min-width: 260px;
+    }
+
+    .field-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .field-row:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      outline: none;
+      background: #f9fafb;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.2);
+      background: #ffffff;
+    }
+
+    .error-field {
+      border-color: var(--danger) !important;
+    }
+
+    .bill-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.06);
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.4);
+    }
+
+    .item-entry-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: var(--radius);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-entry-row {
+      display: grid;
+      grid-template-columns: 0.7fr 1.3fr 0.5fr 0.6fr 0.7fr auto;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .stock-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .stock-low {
+      color: var(--warning);
+      font-weight: 600;
+    }
+
+    .stock-out {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #ffffff;
+      box-shadow: 0 6px 12px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 16px rgba(37, 99, 235, 0.5);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding-inline: 10px;
+    }
+
+    .btn-icon-small {
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    .btn-danger {
+      background: rgba(220, 38, 38, 0.08);
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: rgba(220, 38, 38, 0.14);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      background: #e5edff;
+      border-color: var(--primary);
+    }
+
+    .btn-secondary {
+      background: #111827;
+      color: #f9fafb;
+    }
+
+    .btn-secondary:hover {
+      background: #020617;
+    }
+
+    .table-wrapper {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: var(--radius);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead {
+      background: linear-gradient(135deg, #eff6ff, #e5e7eb);
+    }
+
+    th,
+    td {
+      padding: 7px 8px;
+      text-align: left;
+      border-bottom: 1px solid rgba(229, 231, 235, 0.9);
+    }
+
+    th {
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f9fafb;
+    }
+
+    tbody tr:hover {
+      background: #f1f5f9;
+    }
+
+    .numeric {
+      text-align: right;
+    }
+
+    .actions-cell {
+      display: flex;
+      gap: 4px;
+      justify-content: flex-end;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 10px;
+      background: #f9fafb;
+      border-top: 1px solid rgba(148, 163, 184, 0.5);
+    }
+
+    .summary-field {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .summary-value {
+      font-weight: 600;
+      min-width: 80px;
+      text-align: right;
+    }
+
+    .totals-section {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .discount-tax-card {
+      flex: 1.3;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: var(--radius);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .discount-tax-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .grand-total-card {
+      flex: 0.9;
+      background: radial-gradient(circle at top left, #1d4ed8, #1e293b);
+      color: #e5edff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .grand-total-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #c7d2fe;
+    }
+
+    .grand-total-value {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .grand-total-subtext {
+      font-size: 12px;
+      color: #e5e7eb;
+    }
+
+    .footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .footer-actions-left,
+    .footer-actions-right {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .recent-bills {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .recent-bill-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      background: #f9fafb;
+    }
+
+    .toast-container {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 50;
+    }
+
+    .toast {
+      min-width: 220px;
+      max-width: 320px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #111827;
+      color: #f9fafb;
+      font-size: 12px;
+      box-shadow: 0 6px 12px rgba(15, 23, 42, 0.5);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toast-success {
+      border-left: 4px solid var(--success);
+    }
+
+    .toast-error {
+      border-left: 4px solid var(--danger);
+    }
+
+    .toast-info {
+      border-left: 4px solid var(--primary);
+    }
+
+    .toast-text {
+      margin-right: 8px;
+    }
+
+    .toast-close {
+      cursor: pointer;
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .app-shell {
+        box-shadow: none;
+        border-radius: 0;
+        border: none;
+        max-width: 100%;
+      }
+      .footer-actions,
+      .app-top-bar,
+      .item-entry-card,
+      .subtle-link,
+      .recent-bills {
+        display: none !important;
+      }
+      input, select, textarea {
+        border: none;
+        padding: 0;
+      }
+      .customer-details,
+      .bill-meta,
+      .discount-tax-card,
+      .grand-total-card,
+      .table-wrapper {
+        border: 1px solid #000000;
+        box-shadow: none;
+      }
+      .badge {
+        display: none;
+      }
+      .grand-total-card {
+        background: #ffffff;
+        color: #000000;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .app-shell {
+        padding: 16px;
+      }
+      .app-header {
+        flex-direction: column;
+      }
+      .item-entry-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto auto auto;
+      }
+      .item-entry-row > div:nth-child(3),
+      .item-entry-row > div:nth-child(4) {
+        grid-column: span 1;
+      }
+      .item-entry-row > button {
+        grid-column: span 2;
+      }
+      .totals-section {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 12px;
+      }
+      .app-shell {
+        padding: 12px;
+      }
+      .bill-meta-grid {
+        grid-template-columns: 1fr;
+      }
+      .summary-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="app-top-bar">
+      <div class="app-title">Smart Billing</div>
+      <div class="app-top-actions">
+        <span class="subtle-link" id="companyProfileLink">Company profile</span>
+        <span class="subtle-link" id="showReportLink">Reports (beta)</span>
+        <span class="subtle-link" onclick="window.location.href='inventory.html'">Inventory</span>
+      </div>
+    </div>
+
+    <!-- Header: Customer + Bill meta -->
+    <div class="app-header">
+      <div class="customer-details">
+        <div class="section-title">Customer</div>
+        <div class="field-row">
+          <div style="flex:1.4;">
+            <label for="customerName">Name *</label>
+            <input type="text" id="customerName" placeholder="Customer name" />
+          </div>
+          <div style="flex:1;">
+            <label for="customerPhone">Phone *</label>
+            <input type="tel" id="customerPhone" placeholder="10-digit mobile" />
+          </div>
+        </div>
+        <div>
+          <label for="customerAddress">Address</label>
+          <textarea id="customerAddress" rows="2" placeholder="Optional"></textarea>
+        </div>
+      </div>
+
+      <div class="bill-meta">
+        <div class="badge">
+          <span class="badge-dot"></span>
+          LIVE BILLING
+        </div>
+        <div class="bill-meta-grid">
+          <div>
+            <label for="billDate">Date</label>
+            <input type="date" id="billDate" />
+          </div>
+          <div>
+            <label for="billTime">Time</label>
+            <input type="time" id="billTime" />
+          </div>
+          <div>
+            <label for="billNumber">Bill No. *</label>
+            <input type="text" id="billNumber" placeholder="Auto" />
+          </div>
+        </div>
+        <div class="recent-bills" id="recentBillsContainer"></div>
+      </div>
+    </div>
+
+    <!-- Item entry section -->
+    <div class="item-entry-card">
+      <div class="section-title">Add item</div>
+      <div class="item-entry-row">
+        <div>
+          <label for="itemCode">Item code *</label>
+          <input type="text" id="itemCode" placeholder="Code" />
+          <div class="stock-hint" id="stockHint"></div>
+        </div>
+        <div>
+          <label for="itemName">Item name *</label>
+          <input type="text" id="itemName" placeholder="Name / description" />
+        </div>
+        <div>
+          <label for="itemQty">Qty *</label>
+          <input type="number" id="itemQty" min="1" step="1" />
+        </div>
+        <div>
+          <label for="itemPrice">Price *</label>
+          <input type="number" id="itemPrice" min="0" step="0.01" placeholder="0.00" />
+        </div>
+        <div>
+          <label for="itemTotal">Total</label>
+          <input type="number" id="itemTotal" min="0" step="0.01" placeholder="0.00" readonly />
+        </div>
+        <button class="btn btn-primary" id="addItemBtn" type="button">+ Add</button>
+      </div>
+    </div>
+
+    <!-- Bill items table -->
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:14%">Item code</th>
+            <th style="width:26%">Item name</th>
+            <th class="numeric" style="width:10%">Qty</th>
+            <th class="numeric" style="width:16%">Price</th>
+            <th class="numeric" style="width:16%">Total</th>
+            <th style="width:18%; text-align: right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="billItemsBody"></tbody>
+      </table>
+      <div class="summary-row">
+        <div class="summary-field">
+          <span>Items:</span>
+          <span class="summary-value" id="summaryItems">0</span>
+        </div>
+        <div class="summary-field">
+          <span>Sub total:</span>
+          <span class="summary-value" id="summarySubtotal">0.00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Discount / GST / Payment -->
+    <div class="totals-section">
+      <div class="discount-tax-card">
+        <div class="section-title">Discount & GST</div>
+        <div class="discount-tax-grid">
+          <div>
+            <label for="discountPercent">Discount %</label>
+            <input type="number" id="discountPercent" min="0" max="100" step="0.1" value="0" />
+          </div>
+          <div>
+            <label for="gstPercent">GST %</label>
+            <select id="gstPercent">
+              <option value="0">0</option>
+              <option value="5">5</option>
+              <option value="12">12</option>
+              <option value="18" selected>18</option>
+              <option value="28">28</option>
+            </select>
+          </div>
+          <div>
+            <label for="paymentMode">Payment mode</label>
+            <select id="paymentMode">
+              <option value="cash">Cash</option>
+              <option value="upi">UPI</option>
+              <option value="card">Card</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:12px; font-size:13px; color:var(--text-muted); margin-top:4px;">
+          <span>Discount: <strong id="discountAmount">0.00</strong></span>
+          <span>GST: <strong id="gstAmount">0.00</strong></span>
+        </div>
+      </div>
+
+      <div class="grand-total-card">
+        <div class="grand-total-label">Grand total</div>
+        <div class="grand-total-value" id="grandTotal">0.00</div>
+        <div class="grand-total-subtext" id="amountInWords">Amount in words:</div>
+      </div>
+    </div>
+
+    <!-- Footer buttons -->
+    <div class="footer-actions">
+      <div class="footer-actions-left">
+        <button class="btn btn-outline" id="saveBillBtn" type="button" title="Ctrl+S">Save bill</button>
+        <button class="btn btn-outline" id="loadBillBtn" type="button">Load bill</button>
+        <button class="btn btn-secondary" id="printBillBtn" type="button" title="Ctrl+P">Print bill</button>
+        <button class="btn btn-outline" id="exportExcelBtn" type="button">Export Excel</button>
+      </div>
+      <div class="footer-actions-right">
+        <button class="btn btn-ghost" id="backBtn" type="button">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const itemCodeInput = document.getElementById('itemCode');
+    const itemNameInput = document.getElementById('itemName');
+    const itemQtyInput = document.getElementById('itemQty');
+    const itemPriceInput = document.getElementById('itemPrice');
+    const itemTotalInput = document.getElementById('itemTotal');
+    const stockHint = document.getElementById('stockHint');
+    const addItemBtn = document.getElementById('addItemBtn');
+    const billItemsBody = document.getElementById('billItemsBody');
+
+    const summaryItemsLabel = document.getElementById('summaryItems');
+    const summarySubtotalLabel = document.getElementById('summarySubtotal');
+
+    const discountPercentInput = document.getElementById('discountPercent');
+    const gstPercentInput = document.getElementById('gstPercent');
+    const discountAmountLabel = document.getElementById('discountAmount');
+    const gstAmountLabel = document.getElementById('gstAmount');
+    const grandTotalLabel = document.getElementById('grandTotal');
+    const amountInWordsLabel = document.getElementById('amountInWords');
+
+    const billDateInput = document.getElementById('billDate');
+    const billTimeInput = document.getElementById('billTime');
+    const billNumberInput = document.getElementById('billNumber');
+    const paymentModeBottom = document.getElementById('paymentMode');
+    const customerNameInput = document.getElementById('customerName');
+    const customerPhoneInput = document.getElementById('customerPhone');
+    const customerAddressInput = document.getElementById('customerAddress');
+    const recentBillsContainer = document.getElementById('recentBillsContainer');
+
+    const saveBillBtn = document.getElementById('saveBillBtn');
+    const loadBillBtn = document.getElementById('loadBillBtn');
+    const printBillBtn = document.getElementById('printBillBtn');
+    const exportExcelBtn = document.getElementById('exportExcelBtn');
+    const backBtn = document.getElementById('backBtn');
+
+    const toastContainer = document.getElementById('toastContainer');
+    const companyProfileLink = document.getElementById('companyProfileLink');
+    const showReportLink = document.getElementById('showReportLink');
+
+    let editingIndex = null;
+    let items = [];
+    let inventory = [];
+
+    function showToast(message, type = 'info', timeout = 2500) {
+      const toast = document.createElement('div');
+      toast.className = 'toast toast-' + type;
+      const text = document.createElement('div');
+      text.className = 'toast-text';
+      text.textContent = message;
+      const close = document.createElement('div');
+      close.className = 'toast-close';
+      close.textContent = '×';
+      close.onclick = () => toast.remove();
+      toast.appendChild(text);
+      toast.appendChild(close);
+      toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.remove();
+      }, timeout);
+    }
+
+    function loadInventory() {
+      const raw = localStorage.getItem('billing-ui-inventory');
+      inventory = raw ? JSON.parse(raw) : [];
+    }
+
+    function findInventoryItem(code) {
+      if (!code) return null;
+      const c = code.trim().toLowerCase();
+      return inventory.find(i => i.code && i.code.trim().toLowerCase() === c) || null;
+    }
+
+    function initDateTime() {
+      const now = new Date();
+      billDateInput.valueAsDate = now;
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      billTimeInput.value = `${hh}:${mm}`;
+    }
+
+    function getNextBillNumber() {
+      const key = 'billing-ui-last-bill-number';
+      const last = parseInt(localStorage.getItem(key) || '0', 10);
+      const next = last + 1;
+      localStorage.setItem(key, String(next));
+      return next.toString().padStart(4, '0');
+    }
+
+    function ensureBillNumber() {
+      if (!billNumberInput.value.trim()) {
+        billNumberInput.value = getNextBillNumber();
+      }
+    }
+
+    function formatNumber(n) {
+      return n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function updateItemTotalField() {
+      const qty = parseFloat(itemQtyInput.value) || 0;
+      const price = parseFloat(itemPriceInput.value) || 0;
+      const total = qty * price;
+      itemTotalInput.value = total ? total.toFixed(2) : '';
+    }
+
+    itemQtyInput.addEventListener('input', updateItemTotalField);
+    itemPriceInput.addEventListener('input', updateItemTotalField);
+
+    itemCodeInput.addEventListener('blur', () => {
+      const code = itemCodeInput.value.trim();
+      if (!code) {
+        stockHint.textContent = '';
+        return;
+      }
+      const item = findInventoryItem(code);
+      if (!item) {
+        stockHint.textContent = 'Not found in inventory';
+        stockHint.className = 'stock-hint stock-out';
+        return;
+      }
+      itemNameInput.value = item.name || '';
+      if (!itemPriceInput.value) {
+        itemPriceInput.value = item.price != null ? item.price : '';
+      }
+      const stock = item.stock != null ? item.stock : 0;
+      if (stock <= 0) {
+        stockHint.textContent = 'Stock: 0 (out of stock)';
+        stockHint.className = 'stock-hint stock-out';
+      } else if (stock <= 5) {
+        stockHint.textContent = 'Stock: ' + stock + ' (low)';
+        stockHint.className = 'stock-hint stock-low';
+      } else {
+        stockHint.textContent = 'Stock: ' + stock;
+        stockHint.className = 'stock-hint';
+      }
+      updateItemTotalField();
+    });
+
+    function resetItemForm() {
+      itemCodeInput.value = '';
+      itemNameInput.value = '';
+      itemQtyInput.value = '';
+      itemPriceInput.value = '';
+      itemTotalInput.value = '';
+      stockHint.textContent = '';
+      stockHint.className = 'stock-hint';
+      editingIndex = null;
+      addItemBtn.textContent = '+ Add';
+      itemCodeInput.focus();
+    }
+
+    function addOrUpdateItem() {
+      const code = itemCodeInput.value.trim();
+      const name = itemNameInput.value.trim();
+      const qty = parseFloat(itemQtyInput.value);
+      const price = parseFloat(itemPriceInput.value);
+
+      [itemCodeInput, itemNameInput, itemQtyInput, itemPriceInput].forEach(el => el.classList.remove('error-field'));
+
+      if (!code || !name || !qty || !price || qty <= 0 || price < 0) {
+        if (!code) itemCodeInput.classList.add('error-field');
+        if (!name) itemNameInput.classList.add('error-field');
+        if (!qty || qty <= 0) itemQtyInput.classList.add('error-field');
+        if (!price || price < 0) itemPriceInput.classList.add('error-field');
+        showToast('Please enter valid item details', 'error');
+        return;
+      }
+
+      const invItem = findInventoryItem(code);
+      if (invItem) {
+        const available = invItem.stock != null ? invItem.stock : 0;
+        if (qty > available) {
+          showToast('Not enough stock. Available: ' + available, 'error');
+          itemQtyInput.classList.add('error-field');
+          return;
+        }
+      }
+
+      const total = qty * price;
+      const itemData = { code, name, qty, price, total };
+
+      if (editingIndex !== null) {
+        items[editingIndex] = itemData;
+      } else {
+        items.push(itemData);
+      }
+
+      renderItems();
+      resetItemForm();
+      showToast('Item added', 'success', 1200);
+    }
+
+    function renderItems() {
+      billItemsBody.innerHTML = '';
+      items.forEach((item, index) => {
+        const tr = document.createElement('tr');
+
+        const invItem = findInventoryItem(item.code);
+        let stockBadge = '';
+        if (invItem) {
+          const avail = invItem.stock != null ? invItem.stock : 0;
+          if (avail <= 0) {
+            stockBadge = ' <span class="stock-out">(stock 0)</span>';
+          } else if (avail <= 5) {
+            stockBadge = ' <span class="stock-low">(low: ' + avail + ')</span>';
+          }
+        }
+
+        tr.innerHTML = `
+          <td>${item.code}${stockBadge}</td>
+          <td>${item.name}</td>
+          <td class="numeric">${item.qty}</td>
+          <td class="numeric">${formatNumber(item.price)}</td>
+          <td class="numeric">${formatNumber(item.total)}</td>
+          <td>
+            <div class="actions-cell">
+              <button class="btn btn-icon-small" data-action="edit" data-index="${index}">Edit</button>
+              <button class="btn btn-icon-small btn-danger" data-action="delete" data-index="${index}">Delete</button>
+            </div>
+          </td>
+        `;
+
+        billItemsBody.appendChild(tr);
+      });
+
+      updateTotals();
+    }
+
+    billItemsBody.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      const action = target.getAttribute('data-action');
+      const index = target.getAttribute('data-index');
+      if (index === null) return;
+      const idx = parseInt(index, 10);
+
+      if (action === 'edit') {
+        const item = items[idx];
+        itemCodeInput.value = item.code;
+        itemNameInput.value = item.name || '';
+        itemQtyInput.value = String(item.qty);
+        itemPriceInput.value = String(item.price);
+        itemTotalInput.value = item.total.toFixed(2);
+        editingIndex = idx;
+        addItemBtn.textContent = 'Update';
+        itemCodeInput.focus();
+        itemCodeInput.dispatchEvent(new Event('blur'));
+      } else if (action === 'delete') {
+        if (confirm('Remove this item from bill?')) {
+          items.splice(idx, 1);
+          renderItems();
+          showToast('Item removed', 'info', 1200);
+        }
+      }
+    });
+
+    function updateTotals() {
+      const subtotal = items.reduce((sum, item) => sum + item.total, 0);
+      summaryItemsLabel.textContent = String(items.length);
+      summarySubtotalLabel.textContent = formatNumber(subtotal);
+
+      const discountPercent = parseFloat(discountPercentInput.value) || 0;
+      const gstPercent = parseFloat(gstPercentInput.value) || 0;
+
+      const discountAmount = (subtotal * discountPercent) / 100;
+      const taxableAmount = subtotal - discountAmount;
+      const gstAmount = (taxableAmount * gstPercent) / 100;
+      const grandTotal = taxableAmount + gstAmount;
+
+      discountAmountLabel.textContent = formatNumber(discountAmount);
+      gstAmountLabel.textContent = formatNumber(gstAmount);
+      grandTotalLabel.textContent = formatNumber(grandTotal);
+      amountInWordsLabel.textContent = 'Amount in words: ' + numberToWords(Math.round(grandTotal));
+    }
+
+    discountPercentInput.addEventListener('input', updateTotals);
+    gstPercentInput.addEventListener('input', updateTotals);
+
+    function numberToWords(num) {
+      if (num === 0) return 'zero';
+      const a = [
+        '', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+        'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'
+      ];
+      const b = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+      const units = ['crore', 'lakh', 'thousand', 'hundred', ''];
+
+      function twoDigits(n) {
+        if (n < 20) return a[n];
+        const tens = Math.floor(n / 10);
+        const ones = n % 10;
+        return b[tens] + (ones ? ' ' + a[ones] : '');
+      }
+
+      let str = '';
+      const parts = [
+        Math.floor(num / 10000000),
+        Math.floor((num / 100000) % 100),
+        Math.floor((num / 1000) % 100),
+        Math.floor((num / 100) % 10),
+        Math.floor(num % 100)
+      ];
+
+      parts.forEach((part, idx) => {
+        if (!part) return;
+        if (idx === 3) {
+          str += a[part] + ' ' + units[idx] + ' ';
+        } else {
+          str += twoDigits(part) + (units[idx] ? ' ' + units[idx] + ' ' : '');
+        }
+      });
+
+      return str.trim() + ' only';
+    }
+
+    addItemBtn.addEventListener('click', addOrUpdateItem);
+
+    const itemFields = [itemCodeInput, itemNameInput, itemQtyInput, itemPriceInput];
+    itemFields.forEach((input, index) => {
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          const next = itemFields[index + 1];
+          if (next) {
+            next.focus();
+          } else {
+            addOrUpdateItem();
+          }
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveBill();
+      }
+      if (e.ctrlKey && e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        printBill();
+      }
+    });
+
+    function validateHeaderAndItems() {
+      let ok = true;
+      [customerNameInput, customerPhoneInput, billNumberInput].forEach(el => el.classList.remove('error-field'));
+
+      const name = customerNameInput.value.trim();
+      const phone = customerPhoneInput.value.trim();
+      const billNo = billNumberInput.value.trim();
+
+      if (!name) {
+        customerNameInput.classList.add('error-field');
+        ok = false;
+      }
+      if (!/^\d{10}$/.test(phone)) {
+        customerPhoneInput.classList.add('error-field');
+        ok = false;
+      }
+      if (!billNo) {
+        billNumberInput.classList.add('error-field');
+        ok = false;
+      }
+      if (items.length === 0) {
+        showToast('Add at least one item to bill', 'error');
+        ok = false;
+      }
+      if (!ok) {
+        showToast('Please fix highlighted fields', 'error');
+      }
+      return ok;
+    }
+
+    function checkStockForBill() {
+      const required = {};
+      items.forEach(it => {
+        const key = it.code.trim().toLowerCase();
+        required[key] = (required[key] || 0) + it.qty;
+      });
+
+      for (const codeKey in required) {
+        const invItem = inventory.find(i => i.code && i.code.trim().toLowerCase() === codeKey);
+        if (!invItem) {
+          showToast('Item ' + codeKey + ' not found in inventory', 'error');
+          return false;
+        }
+        const avail = invItem.stock != null ? invItem.stock : 0;
+        if (required[codeKey] > avail) {
+          showToast('Not enough stock for ' + invItem.code + '. Required: ' + required[codeKey] + ', Available: ' + avail, 'error');
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function applyStockReduction() {
+      const required = {};
+      items.forEach(it => {
+        const key = it.code.trim().toLowerCase();
+        required[key] = (required[key] || 0) + it.qty;
+      });
+
+      inventory.forEach(invItem => {
+        const key = invItem.code ? invItem.code.trim().toLowerCase() : '';
+        if (!key) return;
+        if (required[key]) {
+          const current = invItem.stock != null ? invItem.stock : 0;
+          invItem.stock = current - required[key];
+        }
+      });
+
+      localStorage.setItem('billing-ui-inventory', JSON.stringify(inventory));
+    }
+
+    function getBillData() {
+      return {
+        customerName: customerNameInput.value,
+        customerPhone: customerPhoneInput.value,
+        customerAddress: customerAddressInput.value,
+        billDate: billDateInput.value,
+        billTime: billTimeInput.value,
+        billNumber: billNumberInput.value,
+        paymentMode: paymentModeBottom.value,
+        discountPercent: discountPercentInput.value,
+        gstPercent: gstPercentInput.value,
+        items
+      };
+    }
+
+    function setBillData(data) {
+      if (!data) return;
+      customerNameInput.value = data.customerName || '';
+      customerPhoneInput.value = data.customerPhone || '';
+      customerAddressInput.value = data.customerAddress || '';
+      billDateInput.value = data.billDate || '';
+      billTimeInput.value = data.billTime || '';
+      billNumberInput.value = data.billNumber || '';
+      paymentModeBottom.value = data.paymentMode || 'cash';
+      discountPercentInput.value = data.discountPercent || '0';
+      gstPercentInput.value = data.gstPercent || '0';
+      items = data.items || [];
+      renderItems();
+    }
+
+    function saveBill() {
+      ensureBillNumber();
+      if (!validateHeaderAndItems()) return;
+      if (!checkStockForBill()) return;
+
+      const billData = getBillData();
+      const key = 'billing-ui-bill-' + billData.billNumber;
+      localStorage.setItem(key, JSON.stringify(billData));
+
+      applyStockReduction();
+      loadInventory();
+      renderItems();
+
+      const indexKey = 'billing-ui-bill-index';
+      const indexData = JSON.parse(localStorage.getItem(indexKey) || '[]');
+      const exists = indexData.find(b => b.billNumber === billData.billNumber);
+      if (!exists) {
+        indexData.push({
+          billNumber: billData.billNumber,
+          date: billData.billDate,
+          total: grandTotalLabel.textContent
+        });
+        indexData.sort((a, b) => a.billNumber.localeCompare(b.billNumber));
+      }
+      localStorage.setItem(indexKey, JSON.stringify(indexData));
+      renderRecentBills();
+
+      showToast('Bill saved & stock updated: ' + billData.billNumber, 'success');
+    }
+
+    saveBillBtn.addEventListener('click', saveBill);
+
+    function loadBillByNumber(billNumber) {
+      if (!billNumber) return;
+      const saved = localStorage.getItem('billing-ui-bill-' + billNumber);
+      if (!saved) {
+        showToast('No bill found for number: ' + billNumber, 'error');
+        return;
+      }
+      setBillData(JSON.parse(saved));
+      showToast('Bill loaded: ' + billNumber, 'success');
+    }
+
+    loadBillBtn.addEventListener('click', () => {
+      const billNumber = prompt('Enter bill number to load:');
+      loadBillByNumber(billNumber);
+    });
+
+    function printBill() {
+      if (!validateHeaderAndItems()) return;
+      window.print();
+    }
+
+    printBillBtn.addEventListener('click', printBill);
+
+    exportExcelBtn.addEventListener('click', () => {
+      if (!items.length) {
+        showToast('No items to export', 'error');
+        return;
+      }
+      const header = ['Bill No', 'Date', 'Customer', 'Item Code', 'Item Name', 'Qty', 'Price', 'Total'];
+      const billData = getBillData();
+      const rows = items.map((item) => [
+        billData.billNumber,
+        billData.billDate,
+        billData.customerName,
+        item.code,
+        item.name,
+        item.qty,
+        item.price,
+        item.total
+      ]);
+      const csvContent = [header, ...rows]
+        .map((row) => row.map((cell) => '"' + String(cell).replace(/"/g, '""') + '"').join(','))
+        .join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      const billNumber = billData.billNumber || 'bill';
+      link.download = billNumber + '.csv';
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported as CSV (open in Excel)', 'info');
+    });
+
+    backBtn.addEventListener('click', () => {
+      if (confirm('Go back? Unsaved changes will be lost.')) {
+        window.history.back();
+      }
+    });
+
+    function renderRecentBills() {
+      const indexKey = 'billing-ui-bill-index';
+      const indexData = JSON.parse(localStorage.getItem(indexKey) || '[]');
+      recentBillsContainer.innerHTML = '';
+      if (!indexData.length) return;
+      const label = document.createElement('span');
+      label.textContent = 'Recent:';
+      recentBillsContainer.appendChild(label);
+      indexData.slice(-5).forEach(b => {
+        const pill = document.createElement('span');
+        pill.className = 'recent-bill-pill';
+        pill.textContent = b.billNumber;
+        pill.title = (b.date || '') + ' | ' + (b.total || '');
+        pill.onclick = () => loadBillByNumber(b.billNumber);
+        recentBillsContainer.appendChild(pill);
+      });
+    }
+
+    companyProfileLink.addEventListener('click', () => {
+      const key = 'billing-ui-company-profile';
+      const saved = JSON.parse(localStorage.getItem(key) || '{}');
+      const name = prompt('Company name:', saved.name || '');
+      if (name === null) return;
+      const address = prompt('Address (one line):', saved.address || '');
+      if (address === null) return;
+      const gstin = prompt('GSTIN:', saved.gstin || '');
+      localStorage.setItem(key, JSON.stringify({ name, address, gstin }));
+      showToast('Company profile saved', 'success');
+    });
+
+    showReportLink.addEventListener('click', () => {
+      const indexKey = 'billing-ui-bill-index';
+      const indexData = JSON.parse(localStorage.getItem(indexKey) || '[]');
+      if (!indexData.length) {
+        showToast('No bills saved yet', 'info');
+        return;
+      }
+      const totalBills = indexData.length;
+      let grand = 0;
+      indexData.forEach(b => {
+        const num = parseFloat(String(b.total || '0').replace(/,/g, '')) || 0;
+        grand += num;
+      });
+      alert(
+        'Reports (beta)\n\n' +
+        'Total bills: ' + totalBills + '\n' +
+        'Approx total value: ' + grand.toFixed(2)
+      );
+    });
+
+    loadInventory();
+    initDateTime();
+    ensureBillNumber();
+    renderRecentBills();
+  </script>
+</body>
+</html>

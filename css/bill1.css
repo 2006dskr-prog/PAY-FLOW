@@ -1,0 +1,123 @@
+/* ------------------------------ */
+/* BASE LAYOUT */
+/* ------------------------------ */
+
+body {
+    margin: 0;
+    font-family: Poppins, sans-serif;
+    background: #f4f4f4;
+    height: 100vh;
+    overflow: hidden; /* No page scroll */
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+}
+
+/* TOP BAR */
+.top-bar {
+    background: #007bff;
+    color: white;
+    padding: 10px 15px;
+    display: flex; /* fixed layout */
+    justify-content: space-between;
+    align-items: center;
+    font-size: 20px;
+}
+
+/* MAIN AREA */
+.main-area {
+    padding: 15px;
+    overflow: hidden;
+    display: block; /* fixed block layout */
+}
+
+/* INPUTS */
+input, select {
+    width: 300px; /* fixed width */
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+}
+
+/* ITEM ENTRY ROW */
+.item-entry-row {
+    /* ITEM ENTRY ROW */
+.item-entry-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;  /* centers horizontally */
+    align-items: center;      /* centers vertically within its container */
+    height: 100vh;            /* full viewport height to allow vertical centering */
+}
+}
+
+.item-entry-row input {
+    width: 220px; /* fixed width */
+}
+
+/* TABLE BOX */
+.table-box {
+    background: white;
+    border-radius: 6px;
+    padding: 8px;
+    overflow-y: auto; /* Only table scrolls */
+    max-height: 300px; /* fixed height */
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed; /* fixed column widths */
+}
+
+th, td {
+    padding: 8px;
+    border-bottom: 1px solid #ddd;
+    text-align: center;
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* BUTTONS */
+button {
+    padding: 12px 20px;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #0056b3;
+}
+
+/* ACTION BUTTONS */
+.action-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.action-buttons button {
+    width: 150px; /* fixed width */
+}
+
+/* BOTTOM BAR */
+.bottom-bar {
+    padding: 10px;
+    background: #eaeaea;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.back-btn {
+    background: #ff4444;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 6px;
+}

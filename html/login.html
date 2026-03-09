@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Smart Billing – Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-soft: rgba(37, 99, 235, 0.25);
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --bg: #020617;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --card-bg: rgba(15, 23, 42, 0.85);
+      --border: rgba(148, 163, 184, 0.5);
+      --radius: 16px;
+      --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.9);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at top left, #1e293b, #020617 58%),
+        radial-gradient(circle at bottom right, #0f172a, #000000 60%);
+      color: var(--text-main);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* floating blobs background */
+    .blob {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(40px);
+      opacity: 0.6;
+      z-index: -1;
+    }
+    .blob-1 {
+      width: 280px;
+      height: 280px;
+      background: #2563eb;
+      top: -40px;
+      left: -80px;
+    }
+    .blob-2 {
+      width: 260px;
+      height: 260px;
+      background: #22c55e;
+      bottom: -60px;
+      right: -40px;
+    }
+
+    .login-shell {
+      width: 100%;
+      max-width: 420px;
+      border-radius: var(--radius);
+      background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.18), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      box-shadow: var(--shadow-soft);
+      padding: 22px 22px 18px;
+      position: relative;
+      backdrop-filter: blur(22px);
+    }
+
+    .login-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      pointer-events: none;
+    }
+
+    .login-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .login-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .app-title {
+      font-size: 20px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .app-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      font-size: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.35);
+    }
+
+    .login-tabs {
+      display: inline-flex;
+      border-radius: 999px;
+      padding: 3px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      gap: 3px;
+      margin-bottom: 14px;
+    }
+
+    .login-tab {
+      border-radius: 999px;
+      border: none;
+      padding: 5px 12px;
+      font-size: 11px;
+      cursor: pointer;
+      color: var(--text-muted);
+      background: transparent;
+      transition: background 0.14s ease, color 0.14s ease, transform 0.06s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .login-tab.active {
+      background: radial-gradient(circle at top left, var(--primary), #0f172a);
+      color: #e5edff;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.7);
+      transform: translateY(-1px);
+    }
+
+    .login-caption {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .field-helper {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .input-shell {
+      position: relative;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 8px 32px 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, transform 0.06s ease;
+    }
+
+    input::placeholder {
+      color: rgba(148, 163, 184, 0.7);
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.45);
+      background: rgba(15, 23, 42, 0.95);
+      transform: translateY(-0.5px);
+    }
+
+    .input-icon-right {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      color: rgba(148, 163, 184, 0.9);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .input-icon-right.small {
+      font-size: 11px;
+      right: 6px;
+    }
+
+    .error-text {
+      font-size: 11px;
+      color: var(--danger);
+      min-height: 14px;
+    }
+
+    .btn-primary {
+      border-radius: 999px;
+      border: none;
+      padding: 8px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--primary), #1d4ed8);
+      color: #f9fafb;
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.6);
+      margin-top: 4px;
+      transition: transform 0.08s ease, box-shadow 0.12s ease, background 0.12s ease;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.7);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.5);
+    }
+
+    .btn-primary-icon {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(191, 219, 254, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    .login-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.6);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .login-footer-right {
+      display: flex;
+      gap: 8px;
+    }
+
+    .link-ghost {
+      color: var(--text-muted);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .pill-env {
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      font-size: 10px;
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 50;
+    }
+
+    .toast {
+      min-width: 220px;
+      max-width: 320px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.96);
+      color: #e5e7eb;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.9);
+      border-left: 4px solid var(--primary);
+    }
+
+    .toast-success { border-left-color: var(--accent); }
+    .toast-error { border-left-color: var(--danger); }
+
+    .toast-close {
+      cursor: pointer;
+      font-size: 14px;
+      opacity: 0.85;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 12px; }
+      .login-shell { padding: 18px 16px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="login-shell">
+    <div class="login-header">
+      <div class="login-title-block">
+        <div class="app-title">Smart Billing</div>
+        <div class="app-subtitle">Secure access to Billing & Inventory</div>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        ONLINE
+      </div>
+    </div>
+
+    <div class="login-tabs">
+      <button class="login-tab active" id="tabLogin" type="button">
+        <span>Login</span>
+      </button>
+      <button class="login-tab" id="tabRegister" type="button">
+        <span>Setup admin</span>
+      </button>
+    </div>
+
+    <div class="login-caption" id="loginCaption">
+      Enter your credentials to open the billing dashboard.
+    </div>
+
+    <form id="authForm" autocomplete="off">
+      <div class="field-group">
+        <div class="field-label-row">
+          <label for="username">User ID</label>
+          <span class="field-helper" id="userHint">Default: admin</span>
+        </div>
+        <div class="input-shell">
+          <input type="text" id="username" placeholder="Enter user id" />
+          <span class="input-icon-right small">ID</span>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label-row">
+          <label for="password">Password</label>
+          <span class="field-helper" id="passHint">Minimum 4 characters</span>
+        </div>
+        <div class="input-shell">
+          <input type="password" id="password" placeholder="Enter password" />
+          <span class="input-icon-right" id="togglePwd" title="Show / hide password">👁</span>
+        </div>
+      </div>
+
+      <div class="error-text" id="errorText"></div>
+
+      <button class="btn-primary" id="submitBtn" type="submit">
+        <span id="btnLabel">Login</span>
+        <span class="btn-primary-icon">⮕</span>
+      </button>
+    </form>
+
+    <div class="login-footer">
+      <div>v1.0 · Local device only</div>
+      <div class="login-footer-right">
+        <span class="pill-env">Standalone</span>
+        <span class="link-ghost" id="forgotLink">Reset admin</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const tabLogin = document.getElementById('tabLogin');
+    const tabRegister = document.getElementById('tabRegister');
+    const loginCaption = document.getElementById('loginCaption');
+    const userHint = document.getElementById('userHint');
+    const passHint = document.getElementById('passHint');
+    const authForm = document.getElementById('authForm');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const errorText = document.getElementById('errorText');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnLabel = document.getElementById('btnLabel');
+    const togglePwd = document.getElementById('togglePwd');
+    const forgotLink = document.getElementById('forgotLink');
+    const toastContainer = document.getElementById('toastContainer');
+
+    let mode = 'login'; // or 'register'
+
+    const USER_KEY = 'smart-billing-user';
+
+    function showToast(message, type = 'success', timeout = 2200) {
+      const toast = document.createElement('div');
+      toast.className = 'toast ' + (type === 'error' ? 'toast-error' : 'toast-success');
+      const text = document.createElement('div');
+      text.textContent = message;
+      const close = document.createElement('div');
+      close.className = 'toast-close';
+      close.textContent = '×';
+      close.onclick = () => toast.remove();
+      toast.appendChild(text);
+      toast.appendChild(close);
+      toastContainer.appendChild(toast);
+      setTimeout(() => toast.remove(), timeout);
+    }
+
+    function getStoredUser() {
+      const raw = localStorage.getItem(USER_KEY);
+      return raw ? JSON.parse(raw) : null;
+    }
+
+    function setStoredUser(username, password) {
+      const now = new Date();
+      const record = {
+        username,
+        password,
+        updatedAt: now.toISOString()
+      };
+      localStorage.setItem(USER_KEY, JSON.stringify(record));
+    }
+
+    function switchMode(newMode) {
+      mode = newMode;
+      errorText.textContent = '';
+      if (mode === 'login') {
+        tabLogin.classList.add('active');
+        tabRegister.classList.remove('active');
+        loginCaption.textContent = 'Enter your credentials to open the billing dashboard.';
+        btnLabel.textContent = 'Login';
+        userHint.textContent = 'Default: admin (if not changed)';
+        passHint.textContent = 'Use your admin password';
+      } else {
+        tabRegister.classList.add('active');
+        tabLogin.classList.remove('active');
+        loginCaption.textContent = 'Create or update the local admin account.';
+        btnLabel.textContent = 'Save admin user';
+        userHint.textContent = 'Choose a simple user id (example: dskr)';
+        passHint.textContent = 'Minimum 4 characters · Remember this';
+      }
+      usernameInput.focus();
+    }
+
+    tabLogin.addEventListener('click', () => switchMode('login'));
+    tabRegister.addEventListener('click', () => switchMode('register'));
+
+    togglePwd.addEventListener('click', () => {
+      const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+      passwordInput.setAttribute('type', type);
+      togglePwd.textContent = type === 'password' ? '👁' : '🙈';
+    });
+
+    // Enter key: username -> password -> submit
+    [usernameInput, passwordInput].forEach((input, index, arr) => {
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (index === 0) {
+            arr[1].focus();
+          } else {
+            authForm.requestSubmit();
+          }
+        }
+      });
+    });
+
+    authForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      errorText.textContent = '';
+
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!username || !password) {
+        errorText.textContent = 'Please enter both user id and password.';
+        return;
+      }
+      if (password.length < 4) {
+        errorText.textContent = 'Password must be at least 4 characters.';
+        return;
+      }
+
+      if (mode === 'register') {
+        setStoredUser(username, password);
+        showToast('Admin user saved on this device');
+        usernameInput.value = '';
+        passwordInput.value = '';
+        switchMode('login');
+        return;
+      }
+
+      // login mode
+      const stored = getStoredUser();
+      const expectedUser = stored?.username || 'admin';
+      const expectedPass = stored?.password || 'admin';
+
+      if (username === expectedUser && password === expectedPass) {
+        showToast('Login successful. Opening billing…');
+        setTimeout(() => {
+          window.location.href = 'dashboard.html';
+        }, 700);
+      } else {
+        errorText.textContent = 'Invalid user id or password.';
+        showToast('Login failed', 'error', 2000);
+      }
+    });
+
+    // Reset admin (clear stored account)
+    forgotLink.addEventListener('click', () => {
+      if (confirm('Reset local admin account to default (admin / admin)?')) {
+        localStorage.removeItem(USER_KEY);
+        showToast('Admin reset to default: admin / admin');
+      }
+    });
+
+    // Initial focus
+    usernameInput.focus();
+  </script>
+</body>
+</html>

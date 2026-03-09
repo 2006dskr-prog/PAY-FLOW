@@ -1,0 +1,190 @@
+/* ------------------------------ */
+/* BASE LAYOUT */
+/* ------------------------------ */
+
+body {
+    margin: 0;
+    font-family: Poppins, sans-serif;
+    background: #f4f4f4;
+    height: 100vh;
+    overflow: hidden; /* No page scroll */
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+}
+
+/* TOP BAR */
+.top-bar {
+    background: #007bff;
+    color: white;
+    padding: 10px 15px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    font-size: 20px;
+}
+
+/* MAIN AREA */
+.main-area {
+    padding: 15px;
+    overflow: hidden;
+    display: grid;
+    grid-auto-rows: min-content; /* FIXED */
+    gap: 10px;
+}
+
+
+/* INPUTS */
+input, select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+}
+
+/* ITEM ENTRY ROW */
+.item-entry-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr auto;
+    gap: 10px;
+}
+
+/* TABLE BOX */
+.table-box {
+    background: white;
+    border-radius: 6px;
+    padding: 8px;
+    overflow-y: auto; /* Only table scrolls */
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 8px;
+    border-bottom: 1px solid #ddd;
+    text-align: center;
+    font-size: 15px;
+    white-space: nowrap;
+}
+
+/* BUTTONS */
+button {
+    padding: 12px;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #0056b3;
+}
+
+/* ACTION BUTTONS */
+.action-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+/* BOTTOM BAR */
+.bottom-bar {
+    padding: 10px;
+    background: #eaeaea;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+}
+
+.back-btn {
+    background: #ff4444;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 6px;
+}
+
+/* ------------------------------ */
+/* 📱 MOBILE PHONES */
+/* ------------------------------ */
+
+@media (max-width: 600px) {
+
+    .top-bar {
+        font-size: 16px;
+        padding: 8px;
+    }
+
+    .main-area {
+        padding: 8px;
+        gap: 6px;
+    }
+
+    input, select, button {
+        padding: 8px;
+        font-size: 14px;
+    }
+
+    .item-entry-row {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto auto;
+        gap: 6px;
+    }
+
+    .table-box {
+        max-height: 180px;
+    }
+
+    table th, table td {
+        font-size: 12px;
+        padding: 6px;
+    }
+
+    .action-buttons {
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+    }
+}
+
+/* ------------------------------ */
+/* 📱 TABLETS */
+/* ------------------------------ */
+
+@media (max-width: 900px) {
+
+    .main-area {
+        padding: 12px;
+    }
+
+    input, select, button {
+        padding: 10px;
+        font-size: 15px;
+    }
+
+    .item-entry-row {
+        grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .action-buttons {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* ------------------------------ */
+/* 🖥️ DESKTOPS */
+/* ------------------------------ */
+
+@media (min-width: 901px) {
+    .main-area {
+        padding: 20px;
+    }
+
+    .table-box {
+        max-height: 350px;
+    }
+}
